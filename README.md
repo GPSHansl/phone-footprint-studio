@@ -2,6 +2,8 @@
 
 Browserbasiertes Tool zum Vergleichen von Smartphone-Abmessungen auf einer A4-Vorschau.
 
+**[Direkt online nutzen](https://gpshansl.github.io/phone-footprint-studio/)**
+
 Die Anwendung läuft ohne Build-Schritt direkt im Browser. Geräte können lokal gepflegt, aus Beispieldaten geladen oder aus einer JSON-Liste synchronisiert werden.
 
 ## Überblick
