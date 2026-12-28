@@ -840,7 +840,7 @@
   <script>
     (function () {
       const STORAGE_KEY = "smartphone-a4-planner-v1";
-      const BUNDLED_DB_URL = "./smartphones-db.json";
+      const BUNDLED_SOURCE = "bundled";
       const BUNDLED_SMARTPHONES = parseBundledSmartphones();
 
       const defaultState = {
@@ -903,7 +903,7 @@
         if (!shouldAutoLoadBundledDevices()) {
           return;
         }
-        await syncDevicesFromUrl(BUNDLED_DB_URL, "JSON-Startliste automatisch geladen.", false, false);
+        await syncDevicesFromUrl(BUNDLED_SOURCE, "JSON-Startliste automatisch geladen.", false, false);
       }
 
       function bindEvents() {
@@ -1001,7 +1001,7 @@
         });
 
         els.loadBundledDevicesBtn.addEventListener("click", async () => {
-          await syncDevicesFromUrl(BUNDLED_DB_URL, "Beispieldaten synchronisiert.", false);
+          await syncDevicesFromUrl(BUNDLED_SOURCE, "Beispieldaten synchronisiert.", false);
         });
 
         if (els.heroLogo.complete) {
@@ -1322,7 +1322,7 @@
           setStatus("Liste wird abgerufen...", false, "device");
         }
 
-        if (isBundledDataUrl(sourceUrl)) {
+        if (sourceUrl === BUNDLED_SOURCE) {
           if (BUNDLED_SMARTPHONES.length === 0) {
             setStatus("Gebündelte Smartphone-Liste ist leer oder ungültig.", true, "device");
             return;
@@ -1339,7 +1339,7 @@
         }
 
         try {
-          const response = await fetch(sourceUrl, { cache: "no-store" });
+          const response = await fetch(toFetchableUrl(sourceUrl), { cache: "no-store" });
           if (!response.ok) {
             throw new Error("HTTP " + response.status);
           }
@@ -1384,12 +1384,12 @@
         });
       }
 
-      function isBundledDataUrl(sourceUrl) {
-        const normalized = String(sourceUrl || "").trim();
-        return normalized === BUNDLED_DB_URL
-          || normalized.endsWith("/smartphones-db.json")
-          || normalized.endsWith("\\smartphones-db.json")
-          || normalized.endsWith("smartphones-db.json");
+      // github.com erlaubt keinen Abruf aus dem Browser (CORS), raw.githubusercontent.com schon.
+      function toFetchableUrl(sourceUrl) {
+        return sourceUrl.replace(
+          /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:raw|blob)\//i,
+          "https://raw.githubusercontent.com/$1/$2/"
+        );
       }
 
       function parseBundledSmartphones() {
